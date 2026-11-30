@@ -47,9 +47,9 @@
 | JDK | Oracle Critical Patch Update、Adoptium（Temurin）のリリース | 1・4・7・10月の第3火曜日（日本時間では翌日）。緊急アラートは随時 |
 | Spring Boot / Spring Security | spring.io のリリース・セキュリティ情報 | 毎月のパッチリリース |
 | Tomcat | Apache Tomcat 11 の脆弱性情報 | 随時 |
-| GitHub Actions | Dependabot の Pull Request | 月1回（自動） |
+| GitHub Actions、Gradle の依存関係 | Dependabot の Pull Request | 月1回（自動） |
 
-Dependabot は GitHub Actions だけを対象にしているため、JDK・Gradle の依存関係・Docker のベースイメージは上の確認先で手動確認します。
+Dependabot は GitHub Actions と `build.gradle` の依存関係を対象にしています。JDK と Docker のベースイメージは対象外のため、上の確認先で手動確認します。Spring Boot などの脆弱性情報も、緊急の場合は Dependabot の PR を待たずに確認先の情報で対応します。
 
 ### Spring Boot を更新する（Tomcat を含む）
 

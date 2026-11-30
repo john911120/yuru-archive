@@ -4,6 +4,12 @@
 
 ## 2026年
 
+### 2026-11-30 Dependabot の対象に Gradle を追加
+
+- `.github/dependabot.yml` に Gradle の設定を追加。`build.gradle` の依存関係（Spring Boot プラグイン、Spring AI BOM、jsoup など）を月1回確認し、Pull Request を作成
+- マイナー・パッチ更新は1件の PR にまとめ、メジャー更新は個別の PR にする
+- 詳細：[テストと CI](dev/TESTING_AND_CI.md#4-dependabot)
+
 ### 2026-11-30 AI によるプロンプトインジェクション判定、管理画面の追加
 
 - 最初の AI 機能として、質問の投稿内容が AI を操作しようとしていないかを Claude（`claude-haiku-5-5`）で判定する機能を追加。既定は無効で、環境変数 `AI_CHAT_MODEL` / `ANTHROPIC_API_KEY` / `AI_INJECTION_CHECK_ENABLED` で有効化
