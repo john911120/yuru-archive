@@ -34,10 +34,12 @@ public class UserSecurityService implements UserDetailsService {
 
         // 2026-11-03: ユーザー名が "admin" かどうかで ROLE_ADMIN を付与する処理を撤去。
         // 会員登録が公開されているため、誰でも "admin" を登録して管理者権限を得られる状態だった。
-        // 現在 ROLE_ADMIN を必要とする機能は存在しないため、全員 ROLE_USER とする。
-        // 管理機能を追加する際は、SiteUser に role カラムを追加し、DBの値から権限を決定すること。
+        // 2026-11（7段階）: 管理画面の追加に合わせ、site_user.role（DB）の値から権限を決定する。
+        // ユーザー名では判断しない。role が ADMIN 以外（null を含む）の場合は ROLE_USER とする。
+        UserRole role = siteUser.getRole() == UserRole.ADMIN ? UserRole.ADMIN : UserRole.USER;
         List<GrantedAuthority> authorities = List.of(
-                new SimpleGrantedAuthority(UserRole.USER.getValue()));
+        		new SimpleGrantedAuthority(role.getValue()));
+        
 
         log.info("認証情報を取得しました: user={}, authorities={}",
                 LogSanitizer.clean(siteUser.getUsername()), authorities);

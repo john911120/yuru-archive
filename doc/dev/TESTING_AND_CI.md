@@ -38,7 +38,14 @@ class SomeIntegrationTest { ... }
 | `util/FileValidatorTest`、`FileValidatorDimensionTest` | 正常な画像の受け付け、偽装・破損ファイルと巨大な画像の拒否 |
 | `user/LoginAttemptServiceTest`、`LoginAttemptServiceIpLimitTest`、`LoginRateLimitFilterTest` | ユーザー単位・IP 単位のログイン試行制限 |
 | `user/UserSessionServiceTest` | パスワード変更時に他のセッションだけを失効させること |
-| `question/QuestionServiceTest`、`answer/AnswerServiceTest`、`attach/AttachServiceTest` | 質問・回答・添付ファイルのサービス処理 |
+| `question/QuestionServiceTest`、`answer/AnswerServiceTest`、`attach/AttachServiceTest` | 質問・回答・添付ファイルのサービス処理。質問の作成・修正時に判定用のイベントを発行すること |
+| `ai/injection/ClaudeInjectionDetectorTest` | 判定の送信内容（モデル、タグで囲んだ本文）、結果の解析、失敗時に `UNCHECKED` になること（API はモック） |
+| `ai/injection/InjectionCheckServiceTest`、`InjectionCheckRateLimiterTest`、`InjectionCheckListenerTest` | 判定結果の保存と再判定の条件、回数制限、コミット後の非同期実行、管理画面用の処理 |
+| `ai/AiConfigTest` | 設定の組み合わせに応じて Claude / NoOp の判定器が選ばれること |
+| `admin/AdminInjectionCheckControllerTest`、`user/UserSecurityServiceRoleTest` | 管理画面の権限・POST 専用、`site_user.role` から権限を決めること |
+| `ai/injection/InjectionEvalDatasetTest` | 評価データ（`dataset.txt`）の形式 |
+
+`ai/injection/InjectionEvalTest` は実際の Anthropic API を呼ぶ評価用のテストのため、環境変数 `RUN_INJECTION_EVAL=true` と `ANTHROPIC_API_KEY` がある場合だけ実行されます（CI では実行されません）。手順は [AI によるプロンプトインジェクション判定](AI_INJECTION_CHECK.md#9-評価テスト) を参照してください。
 
 `YuruArchiveApplicationTests`（アプリケーション全体の起動テスト）は `@Disabled` のため、現在は実行されません。有効にする場合、CI のサーバーには PostgreSQL がないため、H2 や Testcontainers などテスト用の DB を用意する必要があります。
 

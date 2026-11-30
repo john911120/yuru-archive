@@ -20,9 +20,11 @@
 
 ### AI 機能
 
-- 0.1 では AI 機能を実装しない
-- Spring AI（BOM 2.0.1、Anthropic スターター）の依存関係は将来の検証用として残し、`spring.ai.model.chat=none` で自動構成を停止する
-- 実装する場合は、別ブランチ・別タスクとして明示的に有効化する
+- 2026-11 に最初の AI 機能として、プロンプトインジェクション判定を追加した（[詳細](AI_INJECTION_CHECK.md)）
+- AI 機能は既定で無効にし、環境変数で明示的に有効化する。API キーが無い環境（ローカル・CI）でもアプリケーションとテストが動くようにする
+- モデル名はコードに書かず、`app.ai.*` の設定で切り替える
+- 投稿内容を AI に渡す機能は、`InjectionCheckService.isCleanForAi()` で判定済みの投稿だけを対象にし、AI に権限を持たせない
+- プロンプトやモデルを変更したときは、評価テスト（`InjectionEvalTest`）で変更前後の結果を比較する
 
 ## 2. 依存関係の更新
 
@@ -30,7 +32,7 @@
 
 | 対象 | バージョン | 定義場所 |
 |---|---|---|
-| JDK | 21（Temurin 21.0.13+9） | 開発 PC、`Dockerfile`（`eclipse-temurin:21-jdk` / `21-jre`）、CI |
+| JDK | 21（Temurin 21.0.13.1+2） | 開発 PC、`Dockerfile`（`eclipse-temurin:21-jdk` / `21-jre`）、CI |
 | Spring Boot | 4.1.2（組み込み Tomcat 11.0.27） | `build.gradle` |
 | Gradle Wrapper | 9.8.2 | `gradle/wrapper/gradle-wrapper.properties` |
 | Spring AI BOM | 2.0.1 | `build.gradle` |

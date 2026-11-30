@@ -30,6 +30,7 @@ Spring Boot と PostgreSQL で作った、気軽に質問・回答できる Q&A 
 | 本文表示 | Markdown 表示、リンクカード（URL のタイトルと元ページへのリンクをカード表示） |
 | 画像 | 質問への画像添付（JPG / PNG / GIF / WebP）、サムネイル生成、マウスオーバー拡大 |
 | UI | ダークモード、PC / タブレット / モバイル対応 |
+| AI | 質問のプロンプトインジェクション判定（Claude）、管理者用の判定確認画面（既定は無効） |
 
 使い方の詳細は [利用者ガイド](doc/user/USER_GUIDE.md) を参照してください。
 
@@ -40,21 +41,21 @@ Spring Boot と PostgreSQL で作った、気軽に質問・回答できる Q&A 
 | アプリケーションバージョン | 0.1 |
 | フェーズ | 保守・セキュリティ改善 / UI・UX 改善 |
 | 基本機能の開発完了 | 2025年6月26日 |
-| 直近の主な更新 | 2026年11月：コード点検に基づくセキュリティ修正、CI 試験導入、Gradle 9.8.2 へ更新 |
+| 直近の主な更新 | 2026年11月：AI によるプロンプトインジェクション判定と管理画面を追加、コード点検に基づくセキュリティ修正、CI 試験導入、Gradle 9.8.2 へ更新 |
 
-AI 機能は実装していません。Spring AI の依存関係は将来の検証用として残し、`spring.ai.model.chat=none` で自動構成を停止しています。
+最初の AI 機能として、質問のプロンプトインジェクション判定（Spring AI + Claude）を追加しました。既定では無効で、環境変数で有効にします。詳細は [AI によるプロンプトインジェクション判定](doc/dev/AI_INJECTION_CHECK.md) を参照してください。
 
 ## 技術スタック
 
 | 分類 | 使用技術 |
 |---|---|
-| 言語 / 実行環境 | Java 21（Temurin 21.0.13+9） |
-| フレームワーク | Spring Boot 4.1.2（組み込み Tomcat 11.0.27）、Spring Security、Spring Data JPA |
+| 言語 / 実行環境 | Java 21（Temurin 21.0.13.1+2） |
+| フレームワーク | Spring Boot 4.1.2（組み込み Tomcat 11.0.27）、Spring Security、Spring Data JPA、Spring AI 2.0.1 |
 | 画面 | Thymeleaf、Bootstrap 5.3 |
 | データベース | PostgreSQL 16 |
 | ビルド | Gradle 9.8.2（Gradle Wrapper） |
 | 主なライブラリ | CommonMark、jsoup 1.23.2、Thumbnailator、Caffeine、Lombok 1.18.46 |
-| 外部サービス | ZipCloud（郵便番号検索）、Microlink（リンクカード） |
+| 外部サービス | ZipCloud（郵便番号検索）、Microlink（リンクカード）、Anthropic API（Claude `claude-haiku-5-5`。プロンプトインジェクション判定、既定は無効） |
 | 実行・運用 | Docker / Docker Compose、GitHub Actions（CI）、Dependabot |
 
 ## クイックスタート
@@ -78,7 +79,7 @@ Docker Compose での起動方法や設定項目の詳細は [開発環境の構
 | 読む人 | ドキュメント |
 |---|---|
 | 掲示板を使う人 | [利用者ガイド](doc/user/USER_GUIDE.md) |
-| 開発・保守する人 | [開発環境の構築と起動](doc/dev/SETUP.md) / [アーキテクチャ](doc/dev/ARCHITECTURE.md) / [セキュリティ設計](doc/dev/SECURITY.md) ほか |
+| 開発・保守する人 | [開発環境の構築と起動](doc/dev/SETUP.md) / [アーキテクチャ](doc/dev/ARCHITECTURE.md) / [セキュリティ設計](doc/dev/SECURITY.md) / [AI によるプロンプトインジェクション判定](doc/dev/AI_INJECTION_CHECK.md) ほか |
 | 経緯を知りたい人 | [変更履歴](doc/CHANGELOG.md) / [過去の開発記録](doc/history/README.md) |
 
 すべての資料は [ドキュメント一覧](doc/README.md) から辿れます。

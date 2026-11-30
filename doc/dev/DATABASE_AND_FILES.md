@@ -23,6 +23,7 @@
 | `zipcode` | 10文字 | 郵便番号（ハイフンなしで保存） |
 | `address1` / `address2` / `address3` | 各50文字 | 都道府県 / 市区町村 / 町名 |
 | `address_detail` | 255文字 | 詳細住所 |
+| `role` | VARCHAR(20)、NOT NULL、既定値 `'USER'`、`USER` / `ADMIN` のみ | 権限（2026-11 追加。`ADMIN` は DB で直接指定） |
 
 ### `questions`（質問）— `Question`
 
@@ -74,7 +75,22 @@ site_user 1 ── N questions 1 ── N answers
     └──────── N answers_voter N ────┘
 ```
 
-ER 図（最新版）：
+### `question_injection_check`（プロンプトインジェクション判定）— `QuestionInjectionCheck`
+
+2026-11 追加。質問1件につき最新の判定結果を1行だけ保持します。詳細は [AI によるプロンプトインジェクション判定](AI_INJECTION_CHECK.md) を参照してください。
+
+| カラム | 型・制約 | 内容 |
+|---|---|---|
+| `question_id` | INTEGER、主キー、`questions.id` への外部キー（`ON DELETE CASCADE`） | 対象の質問。質問を削除すると一緒に削除される |
+| `status` | VARCHAR(20)、NOT NULL、`UNCHECKED` / `CLEAN` / `SUSPICIOUS` のみ | 判定の状態 |
+| `content_hash` | VARCHAR(64)、NOT NULL | 判定した時のタイトル＋本文の SHA-256。現在の本文と一致する時だけ結果が有効 |
+| `checked_model` | VARCHAR(100) | 判定に使ったモデル。管理者が変更した場合は `admin:ユーザー名` |
+| `reason` | VARCHAR(255) | 判定理由（管理者確認用） |
+| `checked_at` | TIMESTAMP、NOT NULL | 判定日時 |
+
+`status` にインデックス（`idx_question_injection_check_status`）があります。
+
+ER 図（最新版。2026-11 の追加分は未反映）：
 
 ![ERD](../../assets/ゆるアーカイブ修正7版_ERD.png)
 
@@ -82,7 +98,7 @@ ER 図（最新版）：
 
 ## 3. SQL スクリプト
 
-`sql/` のスクリプトは、作成時からの変更を時系列で記録したものです。新しい環境に適用するときは、[開発環境の構築と起動](SETUP.md#3-データベースの準備) の注意点を確認してください。
+`sql/` のスクリプトは、作成時からの変更を時系列で記録したものです。2026-11 に追加した `PromptInjectionCheck.sql`（判定結果のテーブル）と `AdminRole.sql`（`site_user.role` の追加）は、デプロイ前に手動で実行します。新しい環境に適用するときは、[開発環境の構築と起動](SETUP.md#3-データベースの準備) の注意点を確認してください。
 
 ## 4. 添付ファイル
 

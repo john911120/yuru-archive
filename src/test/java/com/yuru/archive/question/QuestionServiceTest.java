@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,69 +23,78 @@ import com.yuru.archive.user.SiteUser;
 @ExtendWith(MockitoExtension.class)
 class QuestionServiceTest {
 
-    @Mock
-    private QuestionRepository questionRepository;
+	@Mock
+	private QuestionRepository questionRepository;
 
-    @Mock
-    private AttachService attachService;
+	@Mock
+	private AttachService attachService;
 
-    @InjectMocks
-    private QuestionService questionService;
+	@Mock
+	private ApplicationEventPublisher eventPublisher;
 
-    private SiteUser user;
+	@InjectMocks
+	private QuestionService questionService;
 
-    @BeforeEach
-    void setUp() {
-        user = new SiteUser();
-        user.setId(1L);
-        user.setUsername("tester");
-        when(questionRepository.save(any(Question.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-    }
+	private SiteUser user;
 
-    @Test
-    void createWithAttachmentsUsesSingleAttachServicePath() {
-        MultipartFile[] files = {
-                new MockMultipartFile("uploadFiles", "sample.png", "image/png", new byte[] {1})
-        };
+	@BeforeEach
+	void setUp() {
+		user = new SiteUser();
+		user.setId(1L);
+		user.setUsername("tester");
+		when(questionRepository.save(any(Question.class))).thenAnswer(invocation -> invocation.getArgument(0));
+	}
 
-        Question saved = questionService.createWithAttachments("subject", "content", user, files);
+	@Test
+	void createWithAttachmentsUsesSingleAttachServicePath() {
+		MultipartFile[] files = { new MockMultipartFile("uploadFiles", "sample.png", "image/png", new byte[] { 1 }) };
 
-        verify(questionRepository).save(saved);
-        verify(attachService).validateFiles(files);
-        verify(attachService).uploadFiles(files, saved, user);
-    }
+		Question saved = questionService.createWithAttachments("subject", "content", user, files);
 
-    @Test
-    void createWithAttachmentsSkipsEmptyFiles() {
-        MultipartFile[] files = {
-                new MockMultipartFile("uploadFiles", "", "image/png", new byte[0])
-        };
+		verify(questionRepository).save(saved);
+		verify(attachService).validateFiles(files);
+		verify(attachService).uploadFiles(files, saved, user);
+	}
 
-        questionService.createWithAttachments("subject", "content", user, files);
+	@Test
+	void createWithAttachmentsSkipsEmptyFiles() {
+		MultipartFile[] files = { new MockMultipartFile("uploadFiles", "", "image/png", new byte[0]) };
 
-        verify(attachService, never()).uploadFiles(any(), any(), any());
-    }
+		questionService.createWithAttachments("subject", "content", user, files);
 
-    @Test
-    void modifyWithAttachmentsDelegatesDeleteAndUploadToAttachService() {
+		verify(attachService, never()).uploadFiles(any(), any(), any());
+	}
+
+	@Test
+	void modifyWithAttachmentsDelegatesDeleteAndUploadToAttachService() {
+		Question question = new Question();
+		question.setId(99L);
+		question.setAuthor(user);
+		MultipartFile[] files = { new MockMultipartFile("uploadFiles", "sample.png", "image/png", new byte[] { 1 }) };
+
+		questionService.modifyWithAttachments(question, "changed", "changed-content", files, List.of(10L, 20L), user);
+
+		verify(attachService).validateFiles(files);
+		verify(attachService).deleteOwnedFiles(List.of(10L, 20L), question.getId(), user.getId());
+		verify(attachService).uploadFiles(files, question, user);
+	}
+
+	// 2026-11 作成・修正時に判定用イベントが発行されること
+	@Test
+	void createPublishesContentChangedEvent() {
+		Question saved = questionService.create("subject", "content", user);
+		
+		verify(eventPublisher).publishEvent(new QuestionContentChangedEvent(saved.getId(), user.getId()));
+	}
+	
+	@Test
+	void modifyPublishesContentChangedEvent() {
         Question question = new Question();
         question.setId(99L);
         question.setAuthor(user);
-        MultipartFile[] files = {
-                new MockMultipartFile("uploadFiles", "sample.png", "image/png", new byte[] {1})
-        };
-
-        questionService.modifyWithAttachments(
-                question,
-                "changed",
-                "changed-content",
-                files,
-                List.of(10L, 20L),
-                user);
-
-        verify(attachService).validateFiles(files);
-        verify(attachService).deleteOwnedFiles(List.of(10L, 20L), question.getId(), user.getId());
-        verify(attachService).uploadFiles(files, question, user);
-    }
+ 
+        questionService.modify(question, "changed", "changed-content");
+ 
+        verify(eventPublisher).publishEvent(new QuestionContentChangedEvent(99L, user.getId()));
+	}
 }

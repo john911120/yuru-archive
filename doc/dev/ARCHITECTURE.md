@@ -22,7 +22,8 @@ PostgreSQL
 
 外部サービス
   ├─ Microlink：リンクカード用のページ情報（サーバーから呼び出し）
-  └─ ZipCloud：郵便番号検索（ブラウザから呼び出し）
+  ├─ ZipCloud：郵便番号検索（ブラウザから呼び出し）
+  └─ Anthropic API（Claude）：プロンプトインジェクション判定（サーバーから呼び出し、既定は無効）
 ```
 
 2026年9月に Vue / Vite ベースの MFE（メモ機能）を撤去し、Spring Boot 単体でビルド・実行できる構成に戻しました。経緯は [変更履歴](../CHANGELOG.md) を参照してください。
@@ -42,6 +43,9 @@ PostgreSQL
 | `exception` | `GlobalExceptionHandler` ほか | 例外と HTTP ステータスの対応 |
 | `util` | `FileValidator`、`LogSanitizer`、`GreetingUtil`、`HttpConfig` | 画像の検証、ログ出力の無害化、あいさつ文、外部 API 用 WebClient とキャッシュ |
 | `config` | `WebConfig` | `/upload/**` の静的配信、ロケール（日本語固定）、Multipart 設定 |
+| `ai` | `AiConfig`、`AiProperties` | AI 機能の設定。条件に応じて判定器（Claude / NoOp）を選ぶ |
+| `ai.injection` | `InjectionCheckService`、`ClaudeInjectionDetector`、`InjectionCheckListener`、`QuestionInjectionCheck` | プロンプトインジェクション判定と結果の保存（[詳細](AI_INJECTION_CHECK.md)） |
+| `admin` | `AdminInjectionCheckController` | 管理画面（`ROLE_ADMIN` のみ） |
 | `common` | `GlobalModelAttributeAdvice` | 全画面共通のモデル属性（ログインユーザー名）。画面のあいさつ文は `static/greeting.js` がブラウザの時刻で表示 |
 
 `backup/PostController`、`HelloController`、`HelloLombok` は初期開発時の名残です。扱いは [保守ガイド](MAINTENANCE.md#既知の課題) を参照してください。
@@ -67,6 +71,9 @@ PostgreSQL
 | GET / POST | `/user/profile/edit` | ○ | 会員情報の編集 |
 | GET / POST | `/user/password` | ○ | パスワード変更 |
 | GET | `/upload/**` | - | 添付ファイルの配信 |
+| GET | `/admin/injection-checks` | 管理者 | 判定確認（`SUSPICIOUS` の質問の一覧） |
+| POST | `/admin/injection-checks/{id}/clean` | 管理者 | 判定結果を「問題なし」に変更 |
+| POST | `/admin/injection-checks/{id}/delete` | 管理者 | `SUSPICIOUS` の質問を削除 |
 
 状態を変更する操作はすべて POST で、CSRF トークンが必要です。
 
@@ -124,7 +131,8 @@ Spring Security のフォーム認証（UserSecurityService、BCrypt）
 
 ## 5. 設計上の約束ごと
 
-- DB スキーマ（テーブル・カラム・外部キー）は変更しない。変更が必要な場合は別タスクとして扱う
+- DB スキーマ（テーブル・カラム・外部キー）は安易に変更しない。変更が必要な場合は別タスクとして計画し、SQL を `sql/` に残す（2026-11 の AI 判定・管理者権限で実施）
+- 投稿内容を AI に渡すときは、`InjectionCheckService.isCleanForAi()` で判定済みの投稿だけを渡す
 - Controller からファイル I/O や Repository への直接アクセスを減らし、Service に寄せる
 - 利用者の入力を HTML として出力する場合は、必ず安全化の経路を通す
 - 使っていない公開エンドポイントを残さない

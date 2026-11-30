@@ -1,0 +1,80 @@
+<html lang="ja" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout}">
+<!-- 2026-11 追加（7段階）: プロンプトインジェクション判定の管理画面（ROLE_ADMIN のみ） -->
+<div layout:fragment="content" class="container my-4">
+ 
+  <h2 class="h4 mb-3">プロンプトインジェクション判定の確認</h2>
+ 
+  <div class="alert alert-warning" th:if="${!checkEnabled}">
+    現在、判定は無効です（app.ai.injection-check.enabled=false、またはAPIキー未設定）。新しい判定結果は追加されません。
+  </div>
+  <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
+ 
+  <p class="text-muted small">
+    「要確認」と判定された質問の一覧です。内容を確認し、誤判定であれば「問題なしにする」を、
+    悪意のある投稿であれば「削除する」を押してください（削除は元に戻せません）。
+    問題なしにした質問も、内容が修正されると自動的に再判定されます。
+  </p>
+ 
+  <div class="table-responsive app-table-shell">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr class="text-center">
+          <th>質問番号</th>
+          <th style="width:35%">タイトル</th>
+          <th style="width:30%">判定理由</th>
+          <th>判定日時</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${paging.isEmpty()}">
+          <td colspan="5" class="text-center text-muted">確認が必要な質問はありません。</td>
+        </tr>
+        <tr class="text-center" th:each="row : ${paging}">
+          <td th:text="${row.questionId}"></td>
+          <td class="text-start">
+            <a class="fw-semibold text-decoration-none" th:href="@{|/question/detail/${row.questionId}|}"
+               target="_blank" rel="noopener" th:text="${row.subject}"></a>
+          </td>
+          <td class="text-start small" th:text="${row.reason}"></td>
+          <td class="text-nowrap small">
+            <span th:text="${#temporals.format(row.checkedAt, 'yyyy-MM-dd HH:mm')}"></span><br>
+            <span class="text-muted" th:text="${row.checkedModel}"></span>
+          </td>
+          <td>
+            <form th:action="@{|/admin/injection-checks/${row.questionId}/clean|}" method="post"
+                  onsubmit="return confirm('この質問を「問題なし」に変更しますか？');">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <input type="hidden" name="page" th:value="${paging.number}" />
+              <button type="submit" class="btn btn-outline-success btn-sm text-nowrap">問題なしにする</button>
+            </form>
+            <!-- 2026-11 追加: 悪意のある投稿の削除（元に戻せない） -->
+            <form th:action="@{|/admin/injection-checks/${row.questionId}/delete|}" method="post" class="mt-1"
+                  onsubmit="return confirm('この質問を削除しますか？\n回答・添付ファイルも一緒に削除され、元に戻せません。');">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <input type="hidden" name="page" th:value="${paging.number}" />
+              <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">削除する</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+ 
+  <div th:if="${paging.totalPages > 1}">
+    <ul class="pagination justify-content-center flex-wrap">
+      <li class="page-item" th:classappend="${!paging.hasPrevious} ? 'disabled'">
+        <a class="page-link" th:href="@{/admin/injection-checks(page=${paging.number - 1})}">以前</a>
+      </li>
+      <li th:each="page : ${#numbers.sequence(0, paging.totalPages - 1)}"
+          th:if="${page >= paging.number - 5 and page <= paging.number + 5}"
+          th:classappend="${page == paging.number} ? 'active'" class="page-item">
+        <a class="page-link" th:href="@{/admin/injection-checks(page=${page})}" th:text="${page + 1}"></a>
+      </li>
+      <li class="page-item" th:classappend="${!paging.hasNext} ? 'disabled'">
+        <a class="page-link" th:href="@{/admin/injection-checks(page=${paging.number + 1})}">次</a>
+      </li>
+    </ul>
+  </div>
+</div>
+</html>

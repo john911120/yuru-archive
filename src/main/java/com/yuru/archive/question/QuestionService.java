@@ -3,6 +3,7 @@ package com.yuru.archive.question;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,7 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
     private final AttachService attachService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<Question> getList(int page, String kw, String type) {
@@ -58,6 +60,8 @@ public class QuestionService {
         Question saved = questionRepository.save(question);
         log.info("質問を保存しました: id={}, subject={}, user={}",
                 saved.getId(), subject, user != null ? user.getUsername() : null);
+        // コミット後にプロンプトインジェクション判定を行うためのイベント
+        eventPublisher.publishEvent(new QuestionContentChangedEvent(saved.getId(), user != null ? user.getId() : null));
         return saved;
     }
 
@@ -81,6 +85,9 @@ public class QuestionService {
         question.setContent(content);
         question.setModifyDate(LocalDateTime.now());
         questionRepository.save(question);
+        // 2026-11: 本文が変わったため、コミット後に再判定する
+        SiteUser author = question.getAuthor();
+        eventPublisher.publishEvent(new QuestionContentChangedEvent(question.getId(), author != null ? author.getId() : null));
     }
 
     public void modifyWithAttachments(

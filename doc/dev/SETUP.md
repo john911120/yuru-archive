@@ -6,7 +6,7 @@
 
 | 項目 | バージョン・備考 |
 |---|---|
-| JDK | 21（動作確認済み：Temurin 21.0.13+9） |
+| JDK | 21（動作確認済み：Temurin 21.0.13.1+2） |
 | PostgreSQL | 16 推奨（Docker Compose では `postgres:16` を使用） |
 | Gradle | 不要（同梱の Gradle Wrapper 9.8.2 を使用） |
 | IDE（任意） | Spring Tools 5 for Eclipse / Eclipse、または IntelliJ IDEA |
@@ -29,7 +29,10 @@ Node.js / npm は不要です（2026年9月に Vue / Vite ベースの MFE を�
 | `app.microlink.base-url` | `https://api.microlink.io` | リンクカード情報の取得先 |
 | `app.microlink.timeout-ms` | `5000` | リンクカード取得のタイムアウト（ミリ秒） |
 | `app.cache.og-ttl-min` | `10` | リンクカード情報のキャッシュ時間（分） |
-| `spring.ai.model.chat` | `none` | AI の自動構成を停止（変更しない） |
+| `spring.ai.model.chat` | `${AI_CHAT_MODEL:none}` | AI の自動構成。既定は停止 |
+| `app.ai.injection-check.enabled` | `${AI_INJECTION_CHECK_ENABLED:false}` | プロンプトインジェクション判定。既定は無効 |
+
+AI 機能（プロンプトインジェクション判定）を有効にする場合は、環境変数 `AI_CHAT_MODEL=anthropic`、`ANTHROPIC_API_KEY`、`AI_INJECTION_CHECK_ENABLED=true` を設定します。詳細は [AI によるプロンプトインジェクション判定](AI_INJECTION_CHECK.md#6-設定) を参照してください。
 
 接続情報は、ファイルを書き換える代わりに環境変数で上書きすることもできます。
 
@@ -55,6 +58,10 @@ export COM_YURU_ARCHIVE_UPLOAD_PATH=/path/to/upload
 | `ゆるアーカイブQuery.sql` | テーブル作成と、その後の変更（ALTER）を時系列で記録したもの |
 | `ゆるアーカイブ_FK&Index.sql` | 外部キー・インデックスの再構成（2025年10月） |
 | `ゆるアーカイブ_DummyData_Query.sql` | 動作確認用のダミーデータ |
+| `PromptInjectionCheck.sql` | 判定結果のテーブル `question_injection_check` の作成（2026-11） |
+| `AdminRole.sql` | `site_user` への `role` カラムの追加（2026-11） |
+
+既存の DB には `PromptInjectionCheck.sql` と `AdminRole.sql` を実行してください。特に `AdminRole.sql` を実行していないと、ログイン・会員登録が失敗します。管理画面を使う場合は、`AdminRole.sql` の最後にある UPDATE 文で管理者を指定します。
 
 `ゆるアーカイブQuery.sql` は変更履歴をそのまま記録したスクリプトで、上から順に実行するだけでは現在のスキーマ（`site_user` テーブルなど）と一致しない箇所があります。現在のテーブル構成は [DB・添付ファイル](DATABASE_AND_FILES.md) を基準にしてください。
 

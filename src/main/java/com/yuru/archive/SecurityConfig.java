@@ -40,6 +40,8 @@ public class SecurityConfig {
         PathPatternRequestMatcher.Builder matcher = PathPatternRequestMatcher.withDefaults();
 
         http.authorizeHttpRequests(authorize -> authorize
+        		// 管理画面は ROLE_ADMIN のみ。
+        		.requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers(
                         "/question/create",
                         "/question/modify/**",

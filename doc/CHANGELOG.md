@@ -4,6 +4,17 @@
 
 ## 2026年
 
+### 2026-11-30 AI によるプロンプトインジェクション判定、管理画面の追加
+
+- 最初の AI 機能として、質問の投稿内容が AI を操作しようとしていないかを Claude（`claude-haiku-5-5`）で判定する機能を追加。既定は無効で、環境変数 `AI_CHAT_MODEL` / `ANTHROPIC_API_KEY` / `AI_INJECTION_CHECK_ENABLED` で有効化
+- 判定は質問の登録・修正のコミット後に専用スレッドで実行し、結果（`CLEAN` / `SUSPICIOUS` / `UNCHECKED`）を `question_injection_check` テーブルに保存。通信エラーなどは `CLEAN` にしない
+- 管理者権限を追加。`site_user` に `role` カラムを追加し、DB の値から権限を決定（ユーザー名では決めない）
+- 管理画面 `/admin/injection-checks` を追加（`ROLE_ADMIN` のみ）。`SUSPICIOUS` の質問を「問題なし」に戻す、または削除できる
+- ユーザーごとの判定回数の制限（1時間30回）、判定に送る文字数の上限（20,000文字）を設定
+- 単体テストと、実際の API で精度を確認する評価テスト（通常の CI では実行しない）を追加
+- DB スキーマの変更あり：`sql/PromptInjectionCheck.sql`、`sql/AdminRole.sql` をデプロイ前に実行する
+- 詳細：[AI によるプロンプトインジェクション判定](dev/AI_INJECTION_CHECK.md)
+
 ### 2026-11-17 ドキュメントの再構成
 
 - README を入口として整理し、利用者向け（`doc/user/`）と開発者向け（`doc/dev/`）に資料を分割

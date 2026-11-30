@@ -18,6 +18,7 @@
 | [アーキテクチャ](dev/ARCHITECTURE.md) | 全体構成、パッケージ構成、URL 一覧、主な処理の流れ |
 | [DB・添付ファイル](dev/DATABASE_AND_FILES.md) | テーブル構成、ER 図、SQL スクリプト、添付ファイルの保存と検証 |
 | [セキュリティ設計](dev/SECURITY.md) | 認証・認可、ログイン試行制限、CSRF、XSS、SSRF、ファイル、HTTP ステータス、残っている課題 |
+| [AI によるプロンプトインジェクション判定](dev/AI_INJECTION_CHECK.md) | 導入の目的、判定の流れ、設定と有効化、管理画面、評価テスト、制限 |
 | [テストと CI](dev/TESTING_AND_CI.md) | テストの分類、主なテスト、GitHub Actions、Dependabot、手動での確認項目 |
 | [保守ガイド](dev/MAINTENANCE.md) | 保守の方針、依存関係の更新手順、ドキュメントの書き方、既知の課題 |
 
