@@ -1,4 +1,4 @@
-# Dependabot：ci.yml で使っている GitHub Actions の新しいバージョンを、月に1回確認する。
+# Dependabot：ci.yml で使っている GitHub Actions と、build.gradle の依存関係の新しいバージョンを、月に1回確認する。
 # 更新があれば、まとめて1件の Pull Request が作られる（PR上で CI が実行される）。
 # CI が成功していれば、PR 画面で Merge するだけでよい。
 version: 2
@@ -13,3 +13,17 @@ updates:
           - "*"
     commit-message:
       prefix: "CI"
+
+  # Gradle：build.gradle の依存関係（Spring Boot プラグイン、Spring AI BOM、jsoup など）を月に1回確認する。
+  # マイナー・パッチ更新は1件の PR にまとめ、メジャー更新は影響が大きいため個別の PR にする。
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gradle-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "deps"

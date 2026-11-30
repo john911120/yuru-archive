@@ -81,11 +81,18 @@ class SomeIntegrationTest { ... }
 
 ## 4. Dependabot
 
-`.github/dependabot.yml` で、CI が使う GitHub Actions の新しいバージョンを月1回確認します。
+`.github/dependabot.yml` で、次の2種類の新しいバージョンを月1回確認します。
 
-- 更新があると、まとめて1件の Pull Request が作られます（コミットメッセージの先頭に `CI` が付きます）。
+| 対象 | Pull Request のまとめ方 | コミットメッセージの先頭 |
+|---|---|---|
+| CI が使う GitHub Actions | すべて1件にまとめる | `CI` |
+| `build.gradle` の依存関係（Spring Boot プラグイン、Spring AI BOM、jsoup など） | マイナー・パッチ更新は1件にまとめ、メジャー更新は個別 | `deps` |
+
 - PR 上で CI が実行されるので、✅ を確認して Merge し、ローカルで `git pull` します。
-- Gradle の依存関係（Spring Boot など）と JDK・Docker のベースイメージは対象外です。これらは手動で確認します（[保守ガイド](MAINTENANCE.md#2-依存関係の更新)）。
+- メジャー更新（Spring Boot 5 など）は影響が大きいため、Merge する前に移行ガイドを確認し、ローカルで動作を確認します。
+- バージョンを書いていないスターター（`spring-boot-starter-*`）は Spring Boot が管理するため、Spring Boot プラグインの更新に合わせて更新されます。
+- JDK・Docker のベースイメージは対象外です。これらは手動で確認します（[保守ガイド](MAINTENANCE.md#2-依存関係の更新)）。
+- 脆弱性が公表されたときの通知（Dependabot alerts）と、修正版への即時の PR（Dependabot security updates）は、リポジトリの設定（Settings → Code security）で有効にします。
 
 ## 5. 注意点
 
